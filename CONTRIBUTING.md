@@ -177,9 +177,17 @@ Every gate that reads the seed reads `seed/seed.json`, which is generated (#697)
 new patches, run `node scripts/content-patch.mjs compose` before running one of them by hand.
 `npm test`, `npm run dev`, any Astro command and `dev-ci-run.py` compose on their own.
 
+The documentation detectors and `dev-ci-run.py` are not in this repository: they live once in
+[`serverstartup/serverstartup-github-common`](https://github.com/serverstartup/serverstartup-github-common),
+and CI calls its action pinned by commit (the `docs` job). To run them here, clone it beside this
+repository, at the commit `ci.yml` pins (`git -C ../serverstartup-github-common switch --detach <that commit>`),
+then `python3 ../serverstartup-github-common/scripts/dev-ci-run.py` from this repository's root. A fix to a
+script is made in the rules repository and published there; here only the pin moves, by a pull request.
+
 | Gate | Local command | Target |
 | :--- | :--- | :--- |
 | Secrets | — (gitleaks Action, CI only) | no leaks, full history |
+| Documentation detectors | `python3 ../serverstartup-github-common/scripts/doc-check.py --repo .` | the how-to, Mermaid and timeless detectors find nothing, each after finding its own planted defect |
 | Citability | `python3 scripts/ci-check-citability.py` | no name outside the policy, in any tracked file — needs the `FORBIDDEN_NAMES` secret |
 | Types | `npm run typecheck` | 0 errors, 0 warnings |
 | Seed schema | `npx emdash seed seed/seed.json --validate` | valid |
