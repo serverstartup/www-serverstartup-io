@@ -693,7 +693,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Documentation detectors
-        uses: serverstartup/serverstartup-github-common/actions/doc-check@593fa1cb5c48f064200e2f4c11fb33a44c0272d3 # v0.1.4
+        uses: serverstartup/serverstartup-github-common/actions/doc-check@1d642174d50b8a53c4986e13c888dfa8abcb9724 # v0.1.5
 
   report:
     needs: [scope, static, docs, rendered, a11y, engines, perf]
