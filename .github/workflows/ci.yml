@@ -681,8 +681,22 @@ jobs:
           '
 
   # ── report: the Summary the four jobs above earned ────────────────────────
+  # ── docs: the documentation detectors, run from the published CI-gates repository ──
+  # The runner, the three detectors and their self-tests live once, in
+  # serverstartup/serverstartup-github-common (public, exported from the rules
+  # repository's `published-gates` skill). This repository holds no copy of them; the
+  # action is pinned by commit and moves only by a pull request that changes the pin.
+  # It runs on every pull request, a docs-only one included: documentation is what it reads.
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Documentation detectors
+        uses: serverstartup/serverstartup-github-common/actions/doc-check@593fa1cb5c48f064200e2f4c11fb33a44c0272d3 # v0.1.4
+
   report:
-    needs: [scope, static, rendered, a11y, engines, perf]
+    needs: [scope, static, docs, rendered, a11y, engines, perf]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -691,7 +705,7 @@ jobs:
         if: always()
         env:
           SITE: ${{ needs.scope.outputs.site }}
-          RESULTS: static=${{ needs.static.result }} rendered=${{ needs.rendered.result }} a11y=${{ needs.a11y.result }} engines=${{ needs.engines.result }} perf=${{ needs.perf.result }}
+          RESULTS: static=${{ needs.static.result }} docs=${{ needs.docs.result }} rendered=${{ needs.rendered.result }} a11y=${{ needs.a11y.result }} engines=${{ needs.engines.result }} perf=${{ needs.perf.result }}
         run: |
           {
             # One row per failable step above, in order. The page at
@@ -724,7 +738,7 @@ jobs:
             # main has been through all of them. That is not caution, it is
             # the condition that keeps a sentence on the public site true —
             # do not "simplify" it by gating main too.
-            echo "## Quality gates — 27 steps that can fail"
+            echo "## Quality gates — 28 steps that can fail"
             echo ""
             echo "\`$RESULTS\`"
             if [ "$SITE" != "true" ]; then
@@ -741,6 +755,7 @@ jobs:
             echo "| Gate | Target |"
             echo "|---|---|"
             echo "| gitleaks | no leaks |"
+            echo "| doc-check | the how-to, Mermaid and timeless detectors find nothing, and each still finds its planted defect |"
             echo "| citability | 0 forbidden names, in text and inside documents · every unreadable file accounted for |"
             echo "| astro check | 0 errors, 0 warnings |"
             echo "| seed schema | seed.json validates |"
@@ -775,7 +790,7 @@ jobs:
       - name: Verdict  # not-a-gate: turns the results above into the one required check
         if: always()
         env:
-          RESULTS: scope=${{ needs.scope.result }} static=${{ needs.static.result }} rendered=${{ needs.rendered.result }} a11y=${{ needs.a11y.result }} engines=${{ needs.engines.result }} perf=${{ needs.perf.result }}
+          RESULTS: scope=${{ needs.scope.result }} static=${{ needs.static.result }} docs=${{ needs.docs.result }} rendered=${{ needs.rendered.result }} a11y=${{ needs.a11y.result }} engines=${{ needs.engines.result }} perf=${{ needs.perf.result }}
         run: |
           red=0
           for r in $RESULTS; do
